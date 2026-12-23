@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سلوى المحلاوي</title>
+<style>
+* { box-sizing: border-box; }
+body { margin:0; background:#303642; color:white; font-family:Arial,sans-serif; text-align:center; }
+h1 { font-size:25px; margin:18px 0; }
+.face-area { width:100%; height:48vh; min-height:280px; display:flex; align-items:center; justify-content:center; }
+#face { width:min(90vw,390px); height:auto; max-height:100%; transition:transform .45s ease; transform-origin:center; }
+#faceBg { transition: fill .3s ease; }
+.eye-shape, #mouth { fill:white; stroke:none; transition:all .2s ease; }
+.talking #mouth { animation:mouthTalk .28s infinite alternate; transform-box:fill-box; transform-origin:center; }
+@keyframes mouthTalk { from{transform:scaleY(.45)} to{transform:scaleY(1.5)} }
+.controls, .expression-buttons, .color-buttons { padding:10px; display:flex; flex-wrap:wrap; justify-content:center; gap:5px; }
+button { background:#fff; color:#111; border:none; border-radius:14px; padding:12px 15px; margin:5px; font-size:16px; cursor:pointer; }
+button:active { background:#9fffe0; }
+.expression-buttons button { background:#dce9ff; font-size:14px; }
+
+/* أزرار الألوان */
+.color-btn {
+  width:46px; height:46px; border-radius:50%;
+  border:3px solid white; padding:0; margin:4px;
+}
+.color-btn:active { transform:scale(.9); }
+.color-label { width:100%; font-size:15px; margin:5px 0 0; }
+input[type="color"] {
+  width:60px; height:46px; border:3px solid white;
+  border-radius:14px; background:none; padding:2px; cursor:pointer;
+}
+
+#status { padding:15px; min-height:50px; font-size:17px; }
+video { display:none; width:160px; margin:10px auto; border-radius:15px; }
+
+.face-normal{transform:scale(1)}
+.face-happy{transform:scale(1.10) translateY(-8px)}
+.face-shy{transform:scale(.92) rotate(6deg)}
+.face-surprise{transform:scale(1.15)}
+.face-fear{animation:faceShake .25s infinite}
+.face-thinking{transform:scaleX(.88) scaleY(1.07)}
+.face-laugh{transform:scaleX(1.12) scaleY(.95)}
+.face-sad{transform:scale(.90) translateY(10px)}
+@keyframes faceShake{
+  0%{transform:scale(.88) translateX(-3px)}
+  50%{transform:scale(.88) translateX(3px)}
+  100%{transform:scale(.88) translateX(-3px)}
+}
+</style>
+</head>
+<body>
+
+<h1>سلوى المحلاوي</h1>
+
+<div class="face-area">
+<svg id="face" viewBox="0 0 400 400">
+  <rect id="faceBg" x="10" y="10" width="380" height="380" rx="145" ry="145" fill="#000000"/>
+  <g id="rightEye"><ellipse id="eye1" class="eye-shape" cx="125" cy="155" rx="24" ry="48"/></g>
+  <g id="leftEye"><ellipse id="eye2" class="eye-shape" cx="275" cy="155" rx="24" ry="48"/></g>
+  <path id="mouth" d="M130 270 Q200 340 270 270 Q200 300 130 270 Z"/>
+</svg>
+</div>
+
+<!-- ألوان الوجه -->
+<div class="color-buttons">
+  <div class="color-label">🎨 غير لون وش سلوى:</div>
+  <button class="color-btn" style="background:#000000" onclick="changeFaceColor('#000000','أسود')"></button>
+  <button class="color-btn" style="background:#1e3a8a" onclick="changeFaceColor('#1e3a8a','كحلي')"></button>
+  <button class="color-btn" style="background:#6d28d9" onclick="changeFaceColor('#6d28d9','بنفسجي')"></button>
+  <button class="color-btn" style="background:#db2777" onclick="changeFaceColor('#db2777','بينك')"></button>
+  <button class="color-btn" style="background:#dc2626" onclick="changeFaceColor('#dc2626','أحمر')"></button>
+  <button class="color-btn" style="background:#ea580c" onclick="changeFaceColor('#ea580c','برتقالي')"></button>
+  <button class="color-btn" style="background:#059669" onclick="changeFaceColor('#059669','أخضر')"></button>
+  <button class="color-btn" style="background:#0891b2" onclick="changeFaceColor('#0891b2','تركوازي')"></button>
+  <button class="color-btn" style="background:#92400e" onclick="changeFaceColor('#92400e','بني')"></button>
+  <button class="color-btn" style="background:#475569" onclick="changeFaceColor('#475569','رمادي')"></button>
+
+  <div class="color-label">أو اختار لونك بنفسك:</div>
+  <input type="color" id="customColor" value="#000000" onchange="changeFaceColor(this.value,'اللي اخترته')">
+  <button onclick="randomColor()">🎲 لون عشوائي</button>
+</div>
+
+<div class="expression-buttons">
+<button onclick="expression('thin')">ضيقة وطويلة</button>
+<button onclick="expression('circle')">دائرة</button>
+<button onclick="expression('line')">خط عريض</button>
+<button onclick="expression('small')">صغير</button>
+<button onclick="expression('normal')">طبيعي</button>
+<button onclick="expression('shy')">خجل</button>
+<button onclick="expression('happy')">فرح</button>
+<button onclick="expression('surprise')">دهشة</button>
+<button onclick="expression('fear')">خوف</button>
+</div>
+
+<div class="controls">
+<button onclick="listen()">اتكلم مع سلوى</button>
+<button onclick="toggleCamera()">فتح / قفل الكاميرا</button>
+<button onclick="testVoice()">جرب صوت سلوى</button>
+<button onclick="stopAll()">إيقاف الصوت</button>
+</div>
+
+<video id="video" autoplay playsinline muted></video>
+<p id="status">أهلاً يا غالي، أنا سلوى المحلاوي!</p>
+
+<script>
+const face=document.getElementById("face");
+const faceBg=document.getElementById("faceBg");
+const eye1=document.getElementById("eye1");
+const eye2=document.getElementById("eye2");
+const mouth=document.getElementById("mouth");
+const statusText=document.getElementById("status");
+const video=document.getElementById("video");
+let stream=null, recognition=null, currentExpression="normal";
+
+// تغيير لون الوجه
+function changeFaceColor(color, name){
+  faceBg.setAttribute("fill", color);
+  document.getElementById("customColor").value = color;
+  statusText.textContent = "سلوى بقت باللون ال" + name + "، حلو عليا؟";
+}
+
+function randomColor(){
+  const colors=["#000000","#1e3a8a","#6d28d9","#db2777","#dc2626","#ea580c","#059669","#0891b2","#92400e","#475569","#be185d","#065f46"];
+  const c=colors[Math.floor(Math.random()*colors.length)];
+  changeFaceColor(c,"العشوائي");
+}
+
+function changeFaceSize(type){
+  face.classList.remove("face-normal","face-happy","face-shy","face-surprise","face-fear","face-thinking","face-laugh","face-sad");
+  const classes={normal:"face-normal",happy:"face-happy",shy:"face-shy",surprise:"face-surprise",fear:"face-fear",thinking:"face-thinking",laugh:"face-laugh",sad:"face-sad"};
+  face.classList.add(classes[type]||"face-normal");
+}
+
+function setEyes(rx,ry){
+  eye1.setAttribute("rx",rx); eye1.setAttribute("ry",ry);
+  eye2.setAttribute("rx",rx); eye2.setAttribute("ry",ry);
+}
+function setMouth(p){ mouth.setAttribute("d",p); }
+
+function expression(type){
+  currentExpression=type;
+  eye1.setAttribute("transform",""); eye2.setAttribute("transform","");
+  switch(type){
+    case "thin": setEyes(12,55); setMouth("M170 280 Q200 305 230 280 Z"); break;
+    case "circle": setEyes(36,36); setMouth("M175 290 A25 25 0 1 0 225 290 A25 25 0 1 0 175 290"); break;
+    case "line": setEyes(36,7); setMouth("M135 285 H265 V297 H135 Z"); break;
+    case "small": setEyes(13,18); setMouth("M180 285 Q200 300 220 285 Z"); break;
+    case "normal": setEyes(24,48); setMouth("M130 270 Q200 340 270 270 Q200 300 130 270 Z"); break;
+    case "shy":
+      setEyes(20,14);
+      eye1.setAttribute("transform","rotate(-15 125 155)");
+      eye2.setAttribute("transform","rotate(15 275 155)");
+      setMouth("M160 285 Q200 315 240 285 Q200 300 160 285 Z"); break;
+    case "happy": setEyes(35,12); setMouth("M105 265 Q200 390 295 265 Q200 320 105 265 Z"); break;
+    case "surprise": setEyes(43,50); setMouth("M160 290 A40 55 0 1 0 240 290 A40 55 0 1 0 160 290"); break;
+    case "fear": setEyes(29,65); setMouth("M175 280 Q200 370 225 280 Q200 265 175 280 Z"); break;
+  }
+  const faceMap={thin:"normal",circle:"surprise",line:"thinking",small:"shy",normal:"normal",shy:"shy",happy:"happy",surprise:"surprise",fear:"fear"};
+  changeFaceSize(faceMap[type]||"normal");
+  statusText.textContent="تعبير سلوى: "+type;
+}
+
+setInterval(function(){
+  if(currentExpression!=="normal" && currentExpression!=="thin") return;
+  const oldRx=eye1.getAttribute("rx"), oldRy=eye1.getAttribute("ry");
+  setEyes(30,6);
+  setTimeout(function(){
+    if(currentExpression==="normal"||currentExpression==="thin") setEyes(oldRx,oldRy);
+  },180);
+},4500);
+
+function speak(text){
+  statusText.textContent="سلوى: "+text;
+  if(!window.speechSynthesis){ statusText.textContent="المتصفح لا يدعم النطق الصوتي"; return; }
+  window.speechSynthesis.cancel();
+  const voice=new SpeechSynthesisUtterance(text);
+  voice.lang="ar-EG"; voice.rate=0.85; voice.pitch=1.1; voice.volume=1;
+  voice.onstart=()=>document.body.classList.add("talking");
+  voice.onend=()=>document.body.classList.remove("talking");
+  voice.onerror=(e)=>{document.body.classList.remove("talking"); statusText.textContent="مشكلة في تشغيل الصوت: "+e.error;};
+  window.speechSynthesis.speak(voice);
+}
+
+function testVoice(){ expression("happy"); speak("أهلاً يا غالي! أنا سلوى المحلاوي. نورتني يا جميل!"); }
+
+function stopAll(){
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  if(recognition){ recognition.abort(); recognition=null; }
+  document.body.classList.remove("talking");
+  expression("normal");
+  statusText.textContent="سلوى ساكتة دلوقتي";
+}
+
+function listen(){
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){ statusText.textContent="التعرف على الصوت غير متاح في المتصفح"; return; }
+  if(recognition) recognition.abort();
+  recognition=new Recognition();
+  recognition.lang="ar-EG"; recognition.continuous=false; recognition.interimResults=false;
+  recognition.onstart=function(){ expression("normal"); statusText.textContent="سلوى سامعاك..."; };
+  recognition.onresult=function(event){
+    const text=event.results[0][0].transcript;
+    statusText.textContent="إنت: "+text;
+    processCommand(text);
+  };
+  recognition.onerror=function(event){ statusText.textContent="مشكلة في الميكروفون: "+event.error; };
+  try{ recognition.start(); }catch(e){ statusText.textContent="تعذر تشغيل الميكروفون"; }
+}
+
+function processCommand(text){
+  if(text.includes("اسمك")){ expression("happy"); speak("أنا سلوى المحلاوي، صاحبتك الذكية!"); }
+  else if(text.includes("افرحي")||text.includes("اضحكي")){ expression("happy"); speak("يا سلام! ضحكتني يا غالي!"); }
+  else if(text.includes("اتكسفي")){ expression("shy"); speak("يا سيدي بقى، كسفتني!"); }
+  else if(text.includes("اتخضي")){ expression("fear"); speak("يا ساتر يا رب! خضتني!"); }
+  else if(text.includes("استغربي")){ expression("surprise"); speak("إيه ده! معقول؟"); }
+  else if(text.includes("غيري لونك")||text.includes("غير لونك")){ randomColor(); speak("غيرت لوني، إيه رأيك؟"); }
+  else if(text.includes("افتح الكاميرا")||text.includes("افتحي الكاميرا")){ if(!stream) toggleCamera(); }
+  else if(text.includes("اقفل الكاميرا")||text.includes("اقفلي الكاميرا")){ if(stream) toggleCamera(); }
+  else if(text.includes("اقفل ودنك")||text.includes("اقفلي ودنك")){ stopAll(); }
+  else { expression("normal"); speak("سمعتك يا غالي. ولسه محتاجة نتوصل بالذكاء الاصطناعي الحقيقي علشان أقدر أرد على أي سؤال."); }
+}
+
+async function toggleCamera(){
+  if(stream){
+    stream.getTracks().forEach(t=>t.stop());
+    stream=null; video.srcObject=null; video.style.display="none";
+    statusText.textContent="الكاميرا مقفولة"; return;
+  }
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+    video.srcObject=stream; video.style.display="block";
+    statusText.textContent="الكاميرا مفتوحة";
+  }catch(e){ statusText.textContent="تعذر فتح الكاميرا: "+e.message; }
+}
+
+expression("normal");
+statusText.textContent="أهلاً يا غالي! أنا سلوى المحلاوي.";
+</script>
+</body>
+</html>
